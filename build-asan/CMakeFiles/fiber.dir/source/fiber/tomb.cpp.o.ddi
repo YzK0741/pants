@@ -1,0 +1,14 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/fiber.dir/source/fiber/tomb.cpp.o",
+"requires": [
+{
+"logical-name": "fiber.tomb"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

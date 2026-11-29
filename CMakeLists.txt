@@ -52,11 +52,13 @@ if (NOT WIN32)
                 third_party/fcontext/asm/make_aarch64_aapcs_elf_gas.S
                 third_party/fcontext/asm/jump_aarch64_aapcs_elf_gas.S
         )
-    else ()
+    elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
         set(pants_fcontext_asm
                 third_party/fcontext/asm/make_x86_64_sysv_elf_gas.S
                 third_party/fcontext/asm/jump_x86_64_sysv_elf_gas.S
         )
+    else ()
+        message(FATAL_ERROR "fiber 目前只提供 x86_64 与 aarch64 的 fcontext 汇编实现")
     endif ()
 
     target_sources(fiber PRIVATE

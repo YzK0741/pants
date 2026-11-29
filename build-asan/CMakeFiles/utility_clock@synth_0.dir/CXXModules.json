@@ -1,0 +1,19 @@
+{
+	"modules" : 
+	{
+		"utility.clock" : 
+		{
+			"bmi" : "CMakeFiles/utility_clock@synth_0.dir/fe1d6a3ab648.bmi",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"utility.clock" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/utility_clock@synth_0.dir/fe1d6a3ab648.bmi"
+		}
+	},
+	"usages" : {}
+}

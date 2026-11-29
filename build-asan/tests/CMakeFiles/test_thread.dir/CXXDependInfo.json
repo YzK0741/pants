@@ -1,0 +1,34 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-asan/tests",
+	"dir-cur-src" : "/root/workspace/pants/tests",
+	"dir-top-bld" : "/root/workspace/pants/build-asan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/root/workspace/pants/build-asan/CMakeFiles/utility.dir",
+		"/root/workspace/pants/build-asan/CMakeFiles/log.dir",
+		"/root/workspace/pants/build-asan/CMakeFiles/utility_clock.dir",
+		"/root/workspace/pants/build-asan/CMakeFiles/utility_terminate.dir",
+		"/root/workspace/pants/build-asan/CMakeFiles/base.dir"
+	],
+	"module-dir" : "/root/workspace/pants/build-asan/tests/CMakeFiles/test_thread.dir",
+	"sources" : 
+	{
+		"tests/CMakeFiles/test_thread.dir/test_thread.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/root/workspace/pants/tests/test_thread.cpp"
+		}
+	}
+}

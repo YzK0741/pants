@@ -1,0 +1,24 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/fiber.dir/source/fiber/fiber.cppm.o",
+"provides": [
+{
+"logical-name": "fiber",
+"is-interface": true
+}
+],
+"requires": [
+{
+"logical-name": "fiber.stack"
+}
+,
+{
+"logical-name": "log"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

@@ -1,0 +1,18 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_terminate.dir/source/utility/terminate/terminate.cpp.o",
+"requires": [
+{
+"logical-name": "utility.terminate"
+}
+,
+{
+"logical-name": "base"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

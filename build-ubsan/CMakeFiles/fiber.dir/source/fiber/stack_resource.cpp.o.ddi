@@ -1,0 +1,18 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/fiber.dir/source/fiber/stack_resource.cpp.o",
+"requires": [
+{
+"logical-name": "log"
+}
+,
+{
+"logical-name": "fiber.stack"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

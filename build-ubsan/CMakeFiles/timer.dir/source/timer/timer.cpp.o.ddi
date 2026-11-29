@@ -1,0 +1,18 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/timer.dir/source/timer/timer.cpp.o",
+"requires": [
+{
+"logical-name": "log"
+}
+,
+{
+"logical-name": "timer"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

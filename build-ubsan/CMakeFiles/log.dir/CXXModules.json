@@ -1,0 +1,35 @@
+{
+	"modules" : 
+	{
+		"log" : 
+		{
+			"bmi" : "/root/workspace/pants/build-ubsan/CMakeFiles/log.dir/log.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"base" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/base.dir/base.gcm"
+		},
+		"log" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/log.dir/log.gcm"
+		},
+		"utility.clock" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/utility_clock.dir/utility.clock.gcm"
+		}
+	},
+	"usages" : 
+	{
+		"log" : 
+		[
+			"base"
+		]
+	}
+}

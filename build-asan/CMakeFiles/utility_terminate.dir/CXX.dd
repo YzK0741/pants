@@ -1,0 +1,6 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/utility_terminate.dir/source/utility/terminate/terminate.cpp.o: dyndep | CMakeFiles/base.dir/base.gcm CMakeFiles/utility_terminate.dir/utility.terminate.gcm
+
+build CMakeFiles/utility_terminate.dir/source/utility/terminate/terminate.cppm.o | CMakeFiles/utility_terminate.dir/utility.terminate.gcm: dyndep
+  restat = 1
+

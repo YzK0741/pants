@@ -1,5 +1,7 @@
+#include <cstdint>
 #include <cstdio>
 #include <memory>
+#include <vector>
 
 import fiber;
 import fiber.tomb;
@@ -55,6 +57,41 @@ int main() {
   check(observer->get_state() == pants::fiber::state::terminated, "fiber should be untouched");
 
   // 容量上限
+  // 批量复活：池里的先用完，不够的补新建
+  pants::fiber_tomb batch_tomb{8};
+  std::vector<std::uint64_t> dead_ids;
+  for (int index = 0; index < 4; ++index) {
+    auto dead = make();
+    run_to_end(dead);
+    dead_ids.push_back(dead->id());
+    batch_tomb.send_to_tomb(std::move(dead));
+  }
+  check(batch_tomb.size() == 4, "batch tomb should collect 4 fibers");
+
+  int batch_runs = 0;
+  std::vector<pants::fiber::callback> entries;
+  for (int index = 0; index < 6; ++index) {
+    entries.push_back(pants::fiber::callback([&batch_runs] { ++batch_runs; }));
+  }
+  std::vector<pants::fiber::shared> revived = batch_tomb.resurrect_batch(std::move(entries));
+  check(revived.size() == 6, "resurrect_batch should return one fiber per entry");
+  check(batch_tomb.size() == 0, "batch tomb should be drained");
+
+  int reused_count = 0;
+  for (const auto& candidate : revived) {
+    for (const auto id : dead_ids) {
+      if (candidate->id() == id) {
+        ++reused_count;
+        break;
+      }
+    }
+  }
+  check(reused_count == 4, "resurrect_batch should reuse every collected fiber");
+  for (const auto& candidate : revived) {
+    run_to_end(candidate);
+  }
+  check(batch_runs == 6, "every batched callback should run");
+
   pants::fiber_tomb small{1};
   auto a = make();
   run_to_end(a);

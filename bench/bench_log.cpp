@@ -61,8 +61,8 @@ int main(int argc, char** argv) {
   const auto submit_ms = std::chrono::duration<double, std::milli>(submit_end - submit_start).count();
   const auto write_ms = std::chrono::duration<double, std::milli>(write_end - submit_start).count();
 
-  std::fprintf(stderr, "pants-log: t=%d n=%d submit=%.2f write=%.2f total=%.2f flush=%d\n",
-               thread_count, messages_per_thread, submit_ms, write_ms, write_ms,
+  std::fprintf(stderr, "pants-log: t=%d n=%d submit=%.2f write=%.2f flush_ok=%d\n",
+               thread_count, messages_per_thread, submit_ms, write_ms,
                flushed.has_value() ? 1 : 0);
   return 0;
 }

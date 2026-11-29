@@ -1,0 +1,20 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/log.dir/source/log/log.cppm.o",
+"provides": [
+{
+"logical-name": "log",
+"is-interface": true
+}
+],
+"requires": [
+{
+"logical-name": "base"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

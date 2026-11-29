@@ -1,0 +1,37 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : 
+	{
+		"CMakeFiles/base@synth_0.dir/3b1363c8b63a.bmi" : 
+		{
+			"bmi-only" : true,
+			"compile-features" : [],
+			"compile-options" : [],
+			"definitions" : [],
+			"destination" : null,
+			"include-directories" : [],
+			"name" : "CXX_MODULES",
+			"relative-directory" : "source/base",
+			"source" : "/root/workspace/pants/source/base/base.cppm",
+			"type" : "CXX_MODULES",
+			"visibility" : "PUBLIC"
+		}
+	},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-cur-src" : "/root/workspace/pants",
+	"dir-top-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : [],
+	"module-dir" : "/root/workspace/pants/build-ubsan/CMakeFiles/base@synth_0.dir",
+	"native-target-dir" : "/root/workspace/pants/build-ubsan/CMakeFiles/base.dir",
+	"sources" : {}
+}

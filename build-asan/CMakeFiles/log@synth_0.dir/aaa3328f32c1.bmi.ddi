@@ -1,0 +1,20 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/log@synth_0.dir/aaa3328f32c1.bmi",
+"provides": [
+{
+"logical-name": "log",
+"is-interface": true
+}
+],
+"requires": [
+{
+"logical-name": "base"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

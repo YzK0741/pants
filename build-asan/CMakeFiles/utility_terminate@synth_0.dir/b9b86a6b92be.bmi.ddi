@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_terminate@synth_0.dir/b9b86a6b92be.bmi",
+"provides": [
+{
+"logical-name": "utility.terminate",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

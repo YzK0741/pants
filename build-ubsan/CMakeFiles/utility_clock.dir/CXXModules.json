@@ -1,0 +1,19 @@
+{
+	"modules" : 
+	{
+		"utility.clock" : 
+		{
+			"bmi" : "/root/workspace/pants/build-ubsan/CMakeFiles/utility_clock.dir/utility.clock.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"utility.clock" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/utility_clock.dir/utility.clock.gcm"
+		}
+	},
+	"usages" : {}
+}

@@ -1,0 +1,14 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_clock.dir/source/utility/clock/clock.cpp.o",
+"requires": [
+{
+"logical-name": "utility.clock"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

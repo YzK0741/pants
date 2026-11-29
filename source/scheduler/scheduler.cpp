@@ -522,6 +522,7 @@ namespace pants
                << " workers=" << thread_count
                << " active=" << active_count.load(std::memory_order_acquire)
                << " idle=" << idle_count.load(std::memory_order_acquire)
+               << " tomb=" << tomb.size()
                << " stopping=" << stopping.load(std::memory_order_acquire)
                << "]\n    ";
         for (std::size_t index = 0; index < thread_ids.size(); ++index)

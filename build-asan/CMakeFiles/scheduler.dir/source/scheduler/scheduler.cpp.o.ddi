@@ -1,0 +1,34 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/scheduler.dir/source/scheduler/scheduler.cpp.o",
+"requires": [
+{
+"logical-name": "fiber.stack"
+}
+,
+{
+"logical-name": "log"
+}
+,
+{
+"logical-name": "fiber.tomb"
+}
+,
+{
+"logical-name": "scheduler"
+}
+,
+{
+"logical-name": "base"
+}
+,
+{
+"logical-name": "fiber"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

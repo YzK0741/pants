@@ -1,0 +1,4 @@
+$root .
+fiber CMakeFiles/fiber.dir/fiber.gcm
+fiber.stack CMakeFiles/fiber.dir/fiber.stack.gcm
+log CMakeFiles/log.dir/log.gcm

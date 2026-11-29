@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/base@synth_0.dir/3b1363c8b63a.bmi",
+"provides": [
+{
+"logical-name": "base",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_terminate.dir/source/utility/terminate/terminate.cppm.o",
+"provides": [
+{
+"logical-name": "utility.terminate",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

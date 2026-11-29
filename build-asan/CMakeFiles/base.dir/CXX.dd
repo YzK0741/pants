@@ -1,0 +1,4 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/base.dir/source/base/base.cppm.o | CMakeFiles/base.dir/base.gcm: dyndep
+  restat = 1
+

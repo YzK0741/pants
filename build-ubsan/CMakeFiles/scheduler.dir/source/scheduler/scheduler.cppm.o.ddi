@@ -1,0 +1,28 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/scheduler.dir/source/scheduler/scheduler.cppm.o",
+"provides": [
+{
+"logical-name": "scheduler",
+"is-interface": true
+}
+],
+"requires": [
+{
+"logical-name": "fiber.tomb"
+}
+,
+{
+"logical-name": "base"
+}
+,
+{
+"logical-name": "fiber"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

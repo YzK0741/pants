@@ -1,0 +1,41 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : 
+	{
+		"CMakeFiles/base.dir/source/base/base.cppm.o" : 
+		{
+			"bmi-only" : false,
+			"compile-features" : [],
+			"compile-options" : 
+			[
+				"-fno-exceptions",
+				"-fno-rtti",
+				"-fomit-frame-pointer"
+			],
+			"definitions" : [],
+			"destination" : null,
+			"include-directories" : [],
+			"name" : "CXX_MODULES",
+			"relative-directory" : "source/base",
+			"source" : "/root/workspace/pants/source/base/base.cppm",
+			"type" : "CXX_MODULES",
+			"visibility" : "PUBLIC"
+		}
+	},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-asan",
+	"dir-cur-src" : "/root/workspace/pants",
+	"dir-top-bld" : "/root/workspace/pants/build-asan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : [],
+	"module-dir" : "/root/workspace/pants/build-asan/CMakeFiles/base.dir",
+	"sources" : {}
+}

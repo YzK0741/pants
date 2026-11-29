@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"/root/workspace/pants/build-ubsan/cmake_install.cmake",
+		"/root/workspace/pants/build-ubsan/third_party/mimalloc/cmake_install.cmake",
+		"/root/workspace/pants/build-ubsan/tests/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

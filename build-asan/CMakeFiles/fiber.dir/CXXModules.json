@@ -1,0 +1,73 @@
+{
+	"modules" : 
+	{
+		"fiber" : 
+		{
+			"bmi" : "/root/workspace/pants/build-asan/CMakeFiles/fiber.dir/fiber.gcm",
+			"is-private" : false
+		},
+		"fiber.stack" : 
+		{
+			"bmi" : "/root/workspace/pants/build-asan/CMakeFiles/fiber.dir/fiber.stack.gcm",
+			"is-private" : false
+		},
+		"fiber.tomb" : 
+		{
+			"bmi" : "/root/workspace/pants/build-asan/CMakeFiles/fiber.dir/fiber.tomb.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"base" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/base.dir/base.gcm"
+		},
+		"fiber" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/fiber.dir/fiber.gcm"
+		},
+		"fiber.stack" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/fiber.dir/fiber.stack.gcm"
+		},
+		"fiber.tomb" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/fiber.dir/fiber.tomb.gcm"
+		},
+		"log" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/log.dir/log.gcm"
+		},
+		"utility.clock" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/utility_clock.dir/utility.clock.gcm"
+		}
+	},
+	"usages" : 
+	{
+		"fiber" : 
+		[
+			"base",
+			"fiber.stack",
+			"log"
+		],
+		"fiber.tomb" : 
+		[
+			"base",
+			"fiber",
+			"fiber.stack",
+			"log"
+		],
+		"log" : 
+		[
+			"base"
+		]
+	}
+}

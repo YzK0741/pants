@@ -1,0 +1,33 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-ubsan/tests",
+	"dir-cur-src" : "/root/workspace/pants/tests",
+	"dir-top-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/root/workspace/pants/build-ubsan/CMakeFiles/config.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/log.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/base.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/utility_clock.dir"
+	],
+	"module-dir" : "/root/workspace/pants/build-ubsan/tests/CMakeFiles/test_config.dir",
+	"sources" : 
+	{
+		"tests/CMakeFiles/test_config.dir/test_config.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/root/workspace/pants/tests/test_config.cpp"
+		}
+	}
+}

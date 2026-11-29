@@ -1,0 +1,53 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : 
+	{
+		"CMakeFiles/timer.dir/source/timer/timer.cppm.o" : 
+		{
+			"bmi-only" : false,
+			"compile-features" : [],
+			"compile-options" : 
+			[
+				"-fno-exceptions",
+				"-fno-rtti",
+				"-fomit-frame-pointer"
+			],
+			"definitions" : [],
+			"destination" : null,
+			"include-directories" : [],
+			"name" : "CXX_MODULES",
+			"relative-directory" : "source/timer",
+			"source" : "/root/workspace/pants/source/timer/timer.cppm",
+			"type" : "CXX_MODULES",
+			"visibility" : "PUBLIC"
+		}
+	},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-cur-src" : "/root/workspace/pants",
+	"dir-top-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/root/workspace/pants/build-ubsan/CMakeFiles/log.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/base.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/utility_clock.dir"
+	],
+	"module-dir" : "/root/workspace/pants/build-ubsan/CMakeFiles/timer.dir",
+	"sources" : 
+	{
+		"CMakeFiles/timer.dir/source/timer/timer.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/root/workspace/pants/source/timer/timer.cpp"
+		}
+	}
+}

@@ -1,0 +1,6 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/utility_clock.dir/source/utility/clock/clock.cpp.o: dyndep | CMakeFiles/utility_clock.dir/utility.clock.gcm
+
+build CMakeFiles/utility_clock.dir/source/utility/clock/clock.cppm.o | CMakeFiles/utility_clock.dir/utility.clock.gcm: dyndep
+  restat = 1
+

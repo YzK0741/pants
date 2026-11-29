@@ -1,0 +1,16 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/fiber.dir/source/fiber/fiber.cpp.o: dyndep | CMakeFiles/log.dir/log.gcm CMakeFiles/fiber.dir/fiber.stack.gcm CMakeFiles/fiber.dir/fiber.gcm
+
+build CMakeFiles/fiber.dir/source/fiber/stack_resource.cpp.o: dyndep | CMakeFiles/log.dir/log.gcm CMakeFiles/fiber.dir/fiber.stack.gcm
+
+build CMakeFiles/fiber.dir/source/fiber/tomb.cpp.o: dyndep | CMakeFiles/fiber.dir/fiber.tomb.gcm
+
+build CMakeFiles/fiber.dir/source/fiber/fiber.cppm.o | CMakeFiles/fiber.dir/fiber.gcm: dyndep | CMakeFiles/fiber.dir/fiber.stack.gcm CMakeFiles/log.dir/log.gcm
+  restat = 1
+
+build CMakeFiles/fiber.dir/source/fiber/stack_resource.cppm.o | CMakeFiles/fiber.dir/fiber.stack.gcm: dyndep
+  restat = 1
+
+build CMakeFiles/fiber.dir/source/fiber/tomb.cppm.o | CMakeFiles/fiber.dir/fiber.tomb.gcm: dyndep | CMakeFiles/fiber.dir/fiber.gcm
+  restat = 1
+
