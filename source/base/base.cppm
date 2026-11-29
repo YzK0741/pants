@@ -6,6 +6,8 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <new>
@@ -90,5 +92,23 @@ template <typename type, typename... arg_types>
   }
   return std::shared_ptr<type>(object);
 }
+
+namespace detail {
+
+[[noreturn]] inline void on_terminate() noexcept {
+  std::fputs("terminate called (std::terminate)\n", stderr);
+  std::fflush(stderr);
+  std::abort();
+}
+
+struct terminate_guard {
+  terminate_guard() noexcept {
+    std::set_terminate(&on_terminate);
+  }
+};
+
+inline const terminate_guard terminate_guard_instance{};
+
+} // namespace detail
 
 }
