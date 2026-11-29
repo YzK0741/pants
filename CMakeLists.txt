@@ -25,6 +25,17 @@ target_sources(base PUBLIC
         source/base/base.cppm
 )
 
+add_library(utility_terminate)
+target_sources(utility_terminate PUBLIC
+        FILE_SET CXX_MODULES
+        FILES
+        source/utility/terminate/terminate.cppm
+)
+target_sources(utility_terminate PRIVATE
+        source/utility/terminate/terminate.cpp
+)
+target_link_libraries(utility_terminate PUBLIC base)
+
 if (NOT WIN32)
     enable_language(ASM)
 
@@ -159,7 +170,7 @@ target_sources(utility PRIVATE
         source/utility/diagnostics/diagnostics.cpp
         source/utility/thread/thread.cpp
 )
-target_link_libraries(utility PUBLIC base log utility_clock)
+target_link_libraries(utility PUBLIC base log utility_clock utility_terminate)
 
 target_link_libraries(pants PUBLIC utility)
 

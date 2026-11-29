@@ -5,6 +5,7 @@ export module utility;
 
 export import base;
 export import utility.clock;
+export import utility.terminate;
 export import log;
 export import utility.text;
 export import utility.filesystem;
