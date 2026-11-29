@@ -1,6 +1,7 @@
 //
 // Created by 23530 on 2026/11/26.
 //
+
 module;
 
 #include <cstddef>
@@ -8,6 +9,7 @@ module;
 #include <cstdio>
 #include <expected>
 #include <format>
+#include <memory>
 #include <source_location>
 #include <string>
 #include <string_view>
@@ -17,7 +19,6 @@ export module log;
 
 import base;
 
-
 export namespace utility {
 
 enum class log_level : std::uint8_t {
@@ -26,6 +27,7 @@ enum class log_level : std::uint8_t {
   warning,
   error,
   fatal,
+  off,
 };
 
 enum class log_errc : std::uint8_t {
@@ -39,8 +41,49 @@ enum class log_errc : std::uint8_t {
 [[nodiscard]] std::string_view to_string(log_level level);
 [[nodiscard]] std::string_view to_string(log_errc error);
 
+// 一个输出目标。写入由日志线程驱动，本身是线程安全的。
+class log_appender final {
+public:
+  ~log_appender();
+
+  log_appender(const log_appender&) = delete;
+  log_appender& operator=(const log_appender&) = delete;
+  log_appender(log_appender&&) = delete;
+  log_appender& operator=(log_appender&&) = delete;
+
+  void set_level(log_level level) noexcept;
+  [[nodiscard]] log_level get_level() const noexcept;
+
+  // 低层接口：写一条已经格式化好的记录，返回是否成功
+  [[nodiscard]] bool write(std::string_view record);
+  [[nodiscard]] std::expected<void, log_errc> flush();
+  [[nodiscard]] std::expected<void, log_errc> sync();
+
+  [[nodiscard]] static std::shared_ptr<log_appender> make_stdout();
+  [[nodiscard]] static std::shared_ptr<log_appender> make_file(std::string file_name);
+
+private:
+  struct impl;
+  explicit log_appender(std::unique_ptr<impl> state) noexcept;
+  std::unique_ptr<impl> m_impl;
+};
+
+using log_appender_ptr = std::shared_ptr<log_appender>;
+
+// 全局输出目标：记录会同时写进本线程的 target 和这里注册的每个 appender
+void add_appender(log_appender_ptr appender);
+void remove_appender(const log_appender_ptr& appender);
+void clear_appenders();
+[[nodiscard]] std::size_t appender_count();
+
+// 格式串：%d 日期时间、%u 毫秒、%p 级别、%t 线程 id、%F fiber id、
+// %n 线程名、%f 文件名、%l 行号、%c 函数名、%m 消息、%T 制表符、%N 换行、%% 百分号
+void set_pattern(std::string_view pattern);
+[[nodiscard]] std::string get_pattern();
+
 std::expected<void, log_errc> set_local_target(std::string_view new_target);
 std::expected<void, log_errc> flush();
+std::expected<void, log_errc> sync();
 void set_global_level(log_level level);
 [[nodiscard]] log_level get_global_level();
 [[nodiscard]] bool is_enabled(log_level level);
@@ -48,7 +91,6 @@ void set_global_level(log_level level);
 [[nodiscard]] std::size_t write_error_count();
 
 }
-
 
 namespace utility::detail {
 
@@ -84,7 +126,7 @@ std::expected<void, log_errc> submit_log(
       level, std::format(message, std::forward<arg_types>(args)...), location);
 }
 
-} // namespace detail
+} // namespace utility::detail
 
 export namespace utility {
 

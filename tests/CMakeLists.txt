@@ -14,6 +14,14 @@ add_executable(test_log_fatal test_log_fatal.cpp)
 target_link_libraries(test_log_fatal PRIVATE utility)
 add_test(NAME log_fatal COMMAND test_log_fatal)
 
+add_executable(test_log_features test_log_features.cpp)
+target_link_libraries(test_log_features PRIVATE utility)
+add_test(NAME log_features COMMAND test_log_features)
+
+add_executable(test_log_fiber_id test_log_fiber_id.cpp)
+target_link_libraries(test_log_fiber_id PRIVATE utility fiber)
+add_test(NAME log_fiber_id COMMAND test_log_fiber_id)
+
 if (NOT WIN32)
     add_executable(test_panic test_panic.cpp)
     target_link_libraries(test_panic PRIVATE base)

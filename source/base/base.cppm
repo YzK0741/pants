@@ -61,6 +61,14 @@ public:
     return thread_name;
   }
 
+  [[nodiscard]] std::uint64_t fiber_id() const noexcept {
+    return current_fiber_id;
+  }
+
+  void set_fiber_id(std::uint64_t value) noexcept {
+    current_fiber_id = value;
+  }
+
   [[nodiscard]] std::FILE* target() const noexcept {
     return log_target;
   }
@@ -76,6 +84,7 @@ private:
 
   std::shared_ptr<const std::string> thread_name;
   std::uint64_t thread_id;
+  std::uint64_t current_fiber_id{0};
   std::FILE* log_target = stdout;
 };
 

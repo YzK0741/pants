@@ -21,7 +21,7 @@
 | hook | 同步 IO 的协程化 hook |
 | config | 配置管理 |
 | mutex | 协程安全的互斥量 |
-| log | 异步日志 |
+| log | 异步日志：可配 pattern、多 appender、级别过滤、fiber id |
 | utility | 时间、文本、文件系统、线程等通用工具 |
 
 ## 构建

@@ -77,7 +77,7 @@ int main() {
       ++failures;
       continue;
     }
-    const std::string id_tag = "[" + std::to_string(worker_ids[static_cast<std::size_t>(index)]) + "]";
+    const std::string id_tag = "[" + std::to_string(worker_ids[static_cast<std::size_t>(index)]) + ":";
     if (content.find(id_tag) == std::string::npos) {
       std::printf("FAIL: worker %d log id is not its tid (%s)\n", index, id_tag.c_str());
       ++failures;

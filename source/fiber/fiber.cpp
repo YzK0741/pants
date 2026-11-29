@@ -21,6 +21,7 @@ module;
 module fiber;
 
 import fiber.stack;
+import base;
 import log;
 
 namespace pants
@@ -39,11 +40,13 @@ namespace pants
               : previous(current_fiber)
             {
                 current_fiber = value;
+                utility::thread_info::get_local().set_fiber_id(value == nullptr ? 0 : value->id());
             }
 
             ~current_fiber_guard() noexcept
             {
                 current_fiber = previous;
+                utility::thread_info::get_local().set_fiber_id(previous == nullptr ? 0 : previous->id());
             }
 
             current_fiber_guard(const current_fiber_guard&) = delete;
