@@ -61,7 +61,7 @@ namespace utility {
     std::chrono::system_clock::time_point timestamp{};
     std::uint64_t thread_id{0};
 
-    void write_to(std::FILE* target, std::array<char, 2048>& buffer) const {
+    [[nodiscard]] bool write_to(std::FILE* target, std::array<char, 2048>& buffer) const {
       const auto whole = std::chrono::time_point_cast<std::chrono::seconds>(timestamp);
       const auto milliseconds_part = static_cast<int>(
         std::chrono::duration_cast<std::chrono::milliseconds>(timestamp - whole).count());
@@ -80,14 +80,14 @@ namespace utility {
         const auto needed = static_cast<std::size_t>(result.size);
         if (needed <= buffer.size()) {
           std::fwrite(buffer.data(), 1, needed, target);
-          return;
+          return std::ferror(target) == 0;
         }
 
         const auto line = std::format(
           "[{}.{:03d}][{}][{}][{}:{} {}] {}\n",
           seconds, milliseconds_part, level_name, thread_id, file_name, line_number, function_name, message);
         std::fwrite(line.data(), 1, line.size(), target);
-        return;
+        return std::ferror(target) == 0;
       }
 
       const auto result = std::format_to_n(
@@ -97,13 +97,14 @@ namespace utility {
       const auto needed = static_cast<std::size_t>(result.size);
       if (needed <= buffer.size()) {
         std::fwrite(buffer.data(), 1, needed, target);
-        return;
+        return std::ferror(target) == 0;
       }
 
       const auto line = std::format(
         "[{}.{:03d}][{}][{}][{}][{}:{} {}] {}\n",
         seconds, milliseconds_part, level_name, name_view, thread_id, file_name, line_number, function_name, message);
       std::fwrite(line.data(), 1, line.size(), target);
+      return std::ferror(target) == 0;
     }
   };
 
@@ -135,6 +136,18 @@ namespace utility {
       return dropped.load(std::memory_order_relaxed);
     }
 
+    [[nodiscard]] std::size_t write_errors() const noexcept {
+      return write_error_total.load(std::memory_order_relaxed);
+    }
+
+    [[nodiscard]] bool has_room() const noexcept {
+      return queued.load(std::memory_order_relaxed) < log_queue_capacity;
+    }
+
+    void note_dropped() noexcept {
+      dropped.fetch_add(1, std::memory_order_relaxed);
+    }
+
     std::expected<void, log_errc> submit(std::FILE* target, log_record record) {
       {
         const std::lock_guard guard(log_mutex);
@@ -153,6 +166,7 @@ namespace utility {
         }
 
         log_queue.emplace(target, std::move(record));
+        queued.fetch_add(1, std::memory_order_relaxed);
         if (fatal) {
           fatal_pending = true;
         }
@@ -179,12 +193,15 @@ namespace utility {
           std::unique_lock lock(log_mutex);
           cv.wait(lock, [this] { return !log_queue.empty(); });
           batch.swap(log_queue);
+          queued.store(0, std::memory_order_relaxed);
           writing = true;
         }
 
         while (!batch.empty()) {
           const auto& item = batch.front();
-          item.second.write_to(item.first, buffer);
+          if (!item.second.write_to(item.first, buffer)) {
+            write_error_total.fetch_add(1, std::memory_order_relaxed);
+          }
           batch.pop();
         }
 
@@ -209,6 +226,8 @@ namespace utility {
     std::queue<std::pair<std::FILE*, log_record>> batch;
     std::atomic<log_level> min_level{log_level::debug};
     std::atomic<std::size_t> dropped{0};
+    std::atomic<std::size_t> write_error_total{0};
+    std::atomic<std::size_t> queued{0};
     bool writing = false;
     bool fatal_pending = false;
     std::thread log_thread;
@@ -304,6 +323,15 @@ bool should_log(log_level level) noexcept {
   return log_writer::instance().should_log(level);
 }
 
+bool has_queue_room() noexcept {
+  return log_writer::instance().has_room();
+}
+
+std::expected<void, log_errc> queue_full_error() noexcept {
+  log_writer::instance().note_dropped();
+  return std::unexpected(log_errc::queue_full);
+}
+
 std::expected<void, log_errc> submit_message(
   log_level level,
   std::string&& message,
@@ -364,6 +392,10 @@ void set_global_level(log_level level) {
 
 [[nodiscard]] std::size_t dropped_count() {
   return detail::log_writer::instance().dropped_count();
+}
+
+std::size_t write_error_count() {
+  return detail::log_writer::instance().write_errors();
 }
 
 } // namespace utility

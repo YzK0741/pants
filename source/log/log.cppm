@@ -45,6 +45,7 @@ void set_global_level(log_level level);
 [[nodiscard]] log_level get_global_level();
 [[nodiscard]] bool is_enabled(log_level level);
 [[nodiscard]] std::size_t dropped_count();
+[[nodiscard]] std::size_t write_error_count();
 
 }
 
@@ -52,6 +53,11 @@ void set_global_level(log_level level);
 namespace utility::detail {
 
 [[nodiscard]] bool should_log(log_level level) noexcept;
+
+// 入队前的容量预检，避免为了一条注定被丢掉的日志白做一次格式化
+[[nodiscard]] bool has_queue_room() noexcept;
+
+[[nodiscard]] std::expected<void, log_errc> queue_full_error() noexcept;
 
 std::expected<void, log_errc> submit_message(
   log_level level,
@@ -69,6 +75,9 @@ std::expected<void, log_errc> submit_log(
   arg_types&&... args) {
   if (!should_log(level)) {
     return {};
+  }
+  if (!has_queue_room()) {
+    return queue_full_error();
   }
 
   return submit_message(

@@ -69,9 +69,13 @@ int main() {
 
   // flush 必须把本地 stdio 缓冲的写错误报出来：/dev/full 上写必然 ENOSPC
   if (utility::set_local_target("/dev/full").has_value()) {
-    (void)utility::log_error(std::source_location::current(), "disk full");
+    const std::size_t errors_before = utility::write_error_count();
+    // 用超过 stdio 缓冲的长消息，逼出一次真正的 write 失败
+    const std::string big(8192, 'x');
+    (void)utility::log_error(std::source_location::current(), "disk full {}", big);
     (void)utility::flush();
     check(!utility::flush().has_value(), "flush should report write error on /dev/full");
+    check(utility::write_error_count() > errors_before, "write failure should be counted");
     (void)utility::set_local_target(path);
   }
 
