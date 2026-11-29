@@ -30,7 +30,7 @@ enum class log_level : std::uint8_t {
 
 enum class log_errc : std::uint8_t {
   queue_full,
-  fatal_occurred,
+  fatal_in_progress,  // 已有 fatal 在收尾，这条记录被拒绝
   target_open_failed,
   write_failed,
   flush_failed,

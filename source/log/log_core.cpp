@@ -139,7 +139,7 @@ namespace utility {
       {
         const std::lock_guard guard(log_mutex);
         if (fatal_pending) {
-          return std::unexpected(log_errc::fatal_occurred);
+          return std::unexpected(log_errc::fatal_in_progress);
         }
 
         if (!should_log(record.level)) {
@@ -327,8 +327,8 @@ std::string_view to_string(log_errc error) {
   switch (error) {
     case log_errc::queue_full:
       return "queue_full";
-    case log_errc::fatal_occurred:
-      return "fatal_occurred";
+    case log_errc::fatal_in_progress:
+      return "fatal_in_progress";
     case log_errc::target_open_failed:
       return "target_open_failed";
     case log_errc::write_failed:
