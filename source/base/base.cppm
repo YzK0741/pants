@@ -8,9 +8,11 @@ module;
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <new>
 #include <string>
 #include <string_view>
 #include <thread>
+#include <utility>
 
 export module base;
 
@@ -74,6 +76,19 @@ inline constexpr bool debug_enabled = true;
   std::fputc('\n', target);
   std::fflush(target);
   std::abort();
+}
+
+}
+
+export namespace pants {
+
+template <typename type, typename... arg_types>
+[[nodiscard]] std::shared_ptr<type> make_shared(arg_types&&... args) noexcept {
+  type* const object = new (std::nothrow) type(std::forward<arg_types>(args)...);
+  if (object == nullptr) {
+    return std::shared_ptr<type>{nullptr};
+  }
+  return std::shared_ptr<type>(object);
 }
 
 }
