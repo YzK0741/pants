@@ -40,7 +40,6 @@ enum class log_errc : std::uint8_t {
 
 std::expected<void, log_errc> set_local_target(std::string_view new_target);
 std::expected<void, log_errc> flush();
-std::expected<void, log_errc> flush_local();
 void set_global_level(log_level level);
 [[nodiscard]] log_level get_global_level();
 [[nodiscard]] bool is_enabled(log_level level);

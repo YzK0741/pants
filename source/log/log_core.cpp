@@ -75,7 +75,7 @@ namespace utility {
       if (name_view.empty()) {
         const auto result = std::format_to_n(
           buffer.data(), buffer.size(),
-          "[{}.{:03d}][{}][{:x}][{}:{} {}] {}\n",
+          "[{}.{:03d}][{}][{}][{}:{} {}] {}\n",
           seconds, milliseconds_part, level_name, thread_id, file_name, line_number, function_name, message);
         const auto needed = static_cast<std::size_t>(result.size);
         if (needed <= buffer.size()) {
@@ -84,7 +84,7 @@ namespace utility {
         }
 
         const auto line = std::format(
-          "[{}.{:03d}][{}][{:x}][{}:{} {}] {}\n",
+          "[{}.{:03d}][{}][{}][{}:{} {}] {}\n",
           seconds, milliseconds_part, level_name, thread_id, file_name, line_number, function_name, message);
         std::fwrite(line.data(), 1, line.size(), target);
         return;
@@ -92,7 +92,7 @@ namespace utility {
 
       const auto result = std::format_to_n(
         buffer.data(), buffer.size(),
-        "[{}.{:03d}][{}][{}][{:x}][{}:{} {}] {}\n",
+        "[{}.{:03d}][{}][{}][{}][{}:{} {}] {}\n",
         seconds, milliseconds_part, level_name, name_view, thread_id, file_name, line_number, function_name, message);
       const auto needed = static_cast<std::size_t>(result.size);
       if (needed <= buffer.size()) {
@@ -101,7 +101,7 @@ namespace utility {
       }
 
       const auto line = std::format(
-        "[{}.{:03d}][{}][{}][{:x}][{}:{} {}] {}\n",
+        "[{}.{:03d}][{}][{}][{}][{}:{} {}] {}\n",
         seconds, milliseconds_part, level_name, name_view, thread_id, file_name, line_number, function_name, message);
       std::fwrite(line.data(), 1, line.size(), target);
     }
@@ -224,7 +224,7 @@ namespace utility {
       return local;
     }
 
-    static std::expected<void, log_errc> change_target(std::string_view new_target) {
+    std::expected<void, log_errc> change_target(std::string_view new_target) {
       const std::string path(new_target);
       std::FILE* const opened = std::fopen(path.c_str(), "ab");
 
@@ -232,7 +232,9 @@ namespace utility {
         return std::unexpected(log_errc::target_open_failed);
       }
 
-      std::FILE* const previous = thread_info::get_local().target();
+      std::FILE* const previous = m_target;
+      m_target = opened;
+      // 同步给 thread_info，panic() 才能写到本线程当前的日志文件
       thread_info::get_local().set_target(opened);
 
       if (previous != stdout) {
@@ -256,10 +258,10 @@ namespace utility {
     }
 
     ~local_log_info() {
-      std::FILE* const target = thread_info::get_local().target();
-      if (target != stdout) {
+      // 只读自己的成员：thread_info 的 TLS 可能已经析构
+      if (m_target != stdout) {
         (void)log_writer::instance().flush();
-        std::fclose(target);
+        std::fclose(m_target);
       } else {
         std::fflush(stdout);
       }
@@ -268,21 +270,21 @@ namespace utility {
     local_log_info(const local_log_info&) = delete;
     local_log_info& operator=(const local_log_info&) = delete;
 
-    [[nodiscard]] static std::expected<void, log_errc> add_message(log_level level, std::string&& message, std::source_location location) {
+    [[nodiscard]] std::expected<void, log_errc> add_message(log_level level, std::string&& message, std::source_location location) {
+      const thread_info& info = thread_info::get_local();
       return log_writer::instance().submit(
-        thread_info::get_local().target(),
+        m_target,
         log_record{.message = std::move(message),
-          .name = thread_info::get_local().name_holder(),
+          .name = info.name_holder(),
           .level = level,
           .location = location,
           .timestamp = std::chrono::system_clock::now(),
-          .thread_id = thread_info::get_local().id()});
+          .thread_id = info.id()});
     }
 
-    [[nodiscard]] static std::expected<void, log_errc> flush() {
-      std::FILE* const target = thread_info::get_local().target();
-      const int flush_result = std::fflush(target);
-      if (std::ferror(target) != 0) {
+    [[nodiscard]] std::expected<void, log_errc> flush() const {
+      const int flush_result = std::fflush(m_target);
+      if (std::ferror(m_target) != 0) {
         return std::unexpected(log_errc::write_failed);
       }
       if (flush_result != 0) {
@@ -291,6 +293,8 @@ namespace utility {
       return {};
     }
 
+  private:
+    std::FILE* m_target = stdout;
   };
 }
 
@@ -335,10 +339,8 @@ std::expected<void, log_errc> set_local_target(std::string_view new_target) {
 
 std::expected<void, log_errc> flush() {
   detail::log_writer::instance().flush();
-  return {};
-}
-
-std::expected<void, log_errc> flush_local() {
+  // 队列已排空；这里再把本线程的 stdio 缓冲刷出去，错误如实返回。
+  // 其他线程各自持有 FILE*，不在本次调用的范围内。
   return detail::local_log_info::get_local().flush();
 }
 

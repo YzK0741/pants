@@ -53,7 +53,6 @@ int main() {
   check(!utility::is_enabled(utility::log_level::info), "info level should be filtered");
 
   check(utility::flush().has_value(), "flush failed");
-  check(utility::flush_local().has_value(), "flush_local failed");
 
   const std::string content = read_file(path);
   check(!content.empty(), "log file is empty");
@@ -67,6 +66,14 @@ int main() {
   check(utility::dropped_count() == 0, "unexpected dropped messages");
   check(utility::to_string(utility::log_level::error) == "ERROR", "level to_string mismatch");
   check(utility::to_string(utility::log_errc::queue_full) == "queue_full", "errc to_string mismatch");
+
+  // flush 必须把本地 stdio 缓冲的写错误报出来：/dev/full 上写必然 ENOSPC
+  if (utility::set_local_target("/dev/full").has_value()) {
+    (void)utility::log_error(std::source_location::current(), "disk full");
+    (void)utility::flush();
+    check(!utility::flush().has_value(), "flush should report write error on /dev/full");
+    (void)utility::set_local_target(path);
+  }
 
   if (failures != 0) {
     std::printf("%d check(s) failed\n", failures);

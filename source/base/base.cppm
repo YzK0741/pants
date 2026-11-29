@@ -15,7 +15,26 @@ module;
 #include <thread>
 #include <utility>
 
+#if defined(__linux__)
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
+
 export module base;
+
+namespace utility::detail {
+
+[[nodiscard]] inline std::uint64_t current_thread_id() noexcept {
+#if defined(__linux__)
+  return static_cast<std::uint64_t>(::syscall(SYS_gettid));
+#elif defined(_WIN32)
+  return static_cast<std::uint64_t>(::GetCurrentThreadId());
+#else
+  return static_cast<std::uint64_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()));
+#endif
+}
+
+} // namespace utility::detail
 
 export namespace utility {
 
@@ -52,7 +71,7 @@ public:
 
 private:
   thread_info()
-    : thread_id(static_cast<std::uint64_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()))) {
+    : thread_id(detail::current_thread_id()) {
   }
 
   std::shared_ptr<const std::string> thread_name;
