@@ -67,6 +67,7 @@ namespace pants
         state resume();
 
         void reset(callback func);
+        void reset(callback func, option const& opt);
         [[nodiscard]] bool wake() noexcept;
         [[nodiscard]] uint64_t id() const noexcept;
         [[nodiscard]] state get_state() const noexcept;

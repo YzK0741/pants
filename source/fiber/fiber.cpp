@@ -238,6 +238,11 @@ namespace pants
 
     void fiber::reset(callback func)
     {
+        reset(std::move(func), options);
+    }
+
+    void fiber::reset(callback func, option const& opt)
+    {
         const state current = status.load(std::memory_order_acquire);
         if (current != state::terminated && current != state::error)
         {
@@ -250,6 +255,9 @@ namespace pants
             return;
         }
 
+        // 栈已经归还，这里换掉 options 后由 initialize_context 重新选策略，
+        // 下次 resume 时按新的 stack_mode / stack_size 重新取栈。
+        options = opt;
         (void)initialize_context(std::move(func));
     }
 
