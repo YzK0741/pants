@@ -98,6 +98,14 @@ void operator delete[](void* memory, std::align_val_t) noexcept {
   mi_free(memory);
 }
 
+void operator delete(void* memory, std::align_val_t, const std::nothrow_t&) noexcept {
+  mi_free(memory);
+}
+
+void operator delete[](void* memory, std::align_val_t, const std::nothrow_t&) noexcept {
+  mi_free(memory);
+}
+
 void operator delete(void* memory, std::size_t, std::align_val_t) noexcept {
   mi_free(memory);
 }
