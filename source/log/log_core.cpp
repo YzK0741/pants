@@ -311,6 +311,12 @@ std::expected<void, log_errc> submit_message(
   return local_log_info::get_local().add_message(level, std::move(message), location);
 }
 
+[[noreturn]] void abort_after_drain() noexcept {
+  (void)log_writer::instance().flush();
+  std::fflush(nullptr);
+  std::abort();
+}
+
 } // namespace detail
 
 std::string_view to_string(log_level level) {

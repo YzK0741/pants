@@ -10,6 +10,10 @@ add_executable(test_log_thread_exit test_log_thread_exit.cpp)
 target_link_libraries(test_log_thread_exit PRIVATE utility)
 add_test(NAME log_thread_exit COMMAND test_log_thread_exit)
 
+add_executable(test_log_fatal test_log_fatal.cpp)
+target_link_libraries(test_log_fatal PRIVATE utility)
+add_test(NAME log_fatal COMMAND test_log_fatal)
+
 if (NOT WIN32)
     add_executable(test_panic test_panic.cpp)
     target_link_libraries(test_panic PRIVATE base)

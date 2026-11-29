@@ -5,6 +5,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <expected>
 #include <format>
 #include <source_location>
@@ -56,6 +57,9 @@ std::expected<void, log_errc> submit_message(
   log_level level,
   std::string&& message,
   std::source_location location);
+
+// 等队列里所有记录落盘后 abort，供 log_fatal 使用
+[[noreturn]] void abort_after_drain() noexcept;
 
 template <typename... arg_types>
 std::expected<void, log_errc> submit_log(
@@ -110,17 +114,22 @@ std::expected<void, log_errc> log_error(
   return detail::submit_log(log_level::error, location, message, std::forward<arg_types>(args)...);
 }
 
+// fatal 不再返回：记录入队后阻塞到队列排空，然后 abort。
+// 调用方不需要、也不应该再继续执行。
 template <typename... arg_types>
-std::expected<void, log_errc> log_fatal(
+[[noreturn]] void log_fatal(
   std::source_location location,
   std::format_string<arg_types...> message,
   arg_types&&... args) {
-  auto result = detail::submit_message(
-      log_level::fatal, std::format(message, std::forward<arg_types>(args)...), location);
+  std::string text = std::format(message, std::forward<arg_types>(args)...);
+  const auto result = detail::submit_message(log_level::fatal, std::string(text), location);
   if (!result) {
-    return result;
+    // 队列里已经有另一条 fatal 在收尾，这条直接落 stderr，别静默丢掉
+    std::fwrite(text.data(), 1, text.size(), stderr);
+    std::fputc('\n', stderr);
+    std::fflush(stderr);
   }
-  return std::unexpected(log_errc::fatal_occurred);
+  detail::abort_after_drain();
 }
 
 } // namespace utility
