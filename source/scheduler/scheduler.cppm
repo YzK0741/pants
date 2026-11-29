@@ -24,6 +24,7 @@ module;
 export module scheduler;
 
 import fiber;
+export import fiber.tomb;
 import base;
 
 export namespace pants
@@ -81,7 +82,7 @@ export namespace pants
                  std::constructible_from<callback, callable>
         void go(callable&& entry)
         {
-            add_task(std::make_shared<fiber>(callback(std::forward<callable>(entry))));
+            add_task(tomb.resurrect(callback(std::forward<callable>(entry))));
         }
 
         void switch_to(thread_id id = any_thread);
@@ -147,16 +148,18 @@ export namespace pants
             }
         };
 
-        struct fetch_result
+        struct fetch_batch_result
         {
-            task fetched;
+            std::vector<task> fetched;
             bool tickle_others{false};
             bool retry_pending{false};
         };
 
         [[nodiscard]] bool schedule_no_lock(task&& item);
 
-        [[nodiscard]] fetch_result fetch_task(thread_id current_thread);
+        [[nodiscard]] fetch_batch_result fetch_tasks(thread_id current_thread, std::size_t max);
+
+        static constexpr std::size_t task_batch_size = 16;
 
         [[nodiscard]] bool has_runnable_task_no_lock(thread_id current_thread) const;
 
@@ -171,6 +174,7 @@ export namespace pants
         std::list<task> tasks;
         std::vector<std::thread> workers;
         fiber::shared root_fiber;
+        fiber_tomb tomb;
         std::string scheduler_name;
         bool use_caller_thread{false};
         bool started{false};
