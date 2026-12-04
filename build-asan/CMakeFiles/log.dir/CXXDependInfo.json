@@ -1,0 +1,52 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : 
+	{
+		"CMakeFiles/log.dir/source/log/log.cppm.o" : 
+		{
+			"bmi-only" : false,
+			"compile-features" : [],
+			"compile-options" : 
+			[
+				"-fno-exceptions",
+				"-fno-rtti",
+				"-fomit-frame-pointer"
+			],
+			"definitions" : [],
+			"destination" : null,
+			"include-directories" : [],
+			"name" : "CXX_MODULES",
+			"relative-directory" : "source/log",
+			"source" : "/root/workspace/pants/source/log/log.cppm",
+			"type" : "CXX_MODULES",
+			"visibility" : "PUBLIC"
+		}
+	},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-asan",
+	"dir-cur-src" : "/root/workspace/pants",
+	"dir-top-bld" : "/root/workspace/pants/build-asan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/root/workspace/pants/build-asan/CMakeFiles/base.dir",
+		"/root/workspace/pants/build-asan/CMakeFiles/utility_clock.dir"
+	],
+	"module-dir" : "/root/workspace/pants/build-asan/CMakeFiles/log.dir",
+	"sources" : 
+	{
+		"CMakeFiles/log.dir/source/log/log_core.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/root/workspace/pants/source/log/log_core.cpp"
+		}
+	}
+}

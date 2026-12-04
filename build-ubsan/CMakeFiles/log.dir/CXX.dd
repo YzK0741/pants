@@ -1,0 +1,6 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/log.dir/source/log/log_core.cpp.o: dyndep | CMakeFiles/log.dir/log.gcm CMakeFiles/base.dir/base.gcm CMakeFiles/utility_clock.dir/utility.clock.gcm
+
+build CMakeFiles/log.dir/source/log/log.cppm.o | CMakeFiles/log.dir/log.gcm: dyndep | CMakeFiles/base.dir/base.gcm
+  restat = 1
+

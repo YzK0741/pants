@@ -1,0 +1,19 @@
+{
+	"modules" : 
+	{
+		"base" : 
+		{
+			"bmi" : "CMakeFiles/base@synth_0.dir/3b1363c8b63a.bmi",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"base" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/base@synth_0.dir/3b1363c8b63a.bmi"
+		}
+	},
+	"usages" : {}
+}

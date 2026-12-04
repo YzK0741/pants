@@ -1,0 +1,19 @@
+{
+	"modules" : 
+	{
+		"base" : 
+		{
+			"bmi" : "/root/workspace/pants/build-asan/CMakeFiles/base.dir/base.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"base" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/base.dir/base.gcm"
+		}
+	},
+	"usages" : {}
+}

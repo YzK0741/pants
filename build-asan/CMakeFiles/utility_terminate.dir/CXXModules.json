@@ -1,0 +1,24 @@
+{
+	"modules" : 
+	{
+		"utility.terminate" : 
+		{
+			"bmi" : "/root/workspace/pants/build-asan/CMakeFiles/utility_terminate.dir/utility.terminate.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"base" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/base.dir/base.gcm"
+		},
+		"utility.terminate" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/utility_terminate.dir/utility.terminate.gcm"
+		}
+	},
+	"usages" : {}
+}

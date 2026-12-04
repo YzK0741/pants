@@ -45,12 +45,27 @@ if (NOT WIN32)
             FILES
             source/fiber/fiber.cppm
             source/fiber/stack_resource.cppm
+            source/fiber/tomb.cppm
     )
+    if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+        set(pants_fcontext_asm
+                third_party/fcontext/asm/make_aarch64_aapcs_elf_gas.S
+                third_party/fcontext/asm/jump_aarch64_aapcs_elf_gas.S
+        )
+    elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+        set(pants_fcontext_asm
+                third_party/fcontext/asm/make_x86_64_sysv_elf_gas.S
+                third_party/fcontext/asm/jump_x86_64_sysv_elf_gas.S
+        )
+    else ()
+        message(FATAL_ERROR "fiber 目前只提供 x86_64 与 aarch64 的 fcontext 汇编实现")
+    endif ()
+
     target_sources(fiber PRIVATE
             source/fiber/fiber.cpp
             source/fiber/stack_resource.cpp
-            third_party/fcontext/asm/make_x86_64_sysv_elf_gas.S
-            third_party/fcontext/asm/jump_x86_64_sysv_elf_gas.S
+            source/fiber/tomb.cpp
+            ${pants_fcontext_asm}
     )
     target_link_libraries(fiber PRIVATE log)
 endif ()

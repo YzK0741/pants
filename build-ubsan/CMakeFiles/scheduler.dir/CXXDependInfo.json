@@ -1,0 +1,54 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Debug",
+	"cxx-modules" : 
+	{
+		"CMakeFiles/scheduler.dir/source/scheduler/scheduler.cppm.o" : 
+		{
+			"bmi-only" : false,
+			"compile-features" : [],
+			"compile-options" : 
+			[
+				"-fno-exceptions",
+				"-fno-rtti",
+				"-fomit-frame-pointer"
+			],
+			"definitions" : [],
+			"destination" : null,
+			"include-directories" : [],
+			"name" : "CXX_MODULES",
+			"relative-directory" : "source/scheduler",
+			"source" : "/root/workspace/pants/source/scheduler/scheduler.cppm",
+			"type" : "CXX_MODULES",
+			"visibility" : "PUBLIC"
+		}
+	},
+	"database-info" : null,
+	"dir-cur-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-cur-src" : "/root/workspace/pants",
+	"dir-top-bld" : "/root/workspace/pants/build-ubsan",
+	"dir-top-src" : "/root/workspace/pants",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/root/workspace/pants/build-ubsan/CMakeFiles/fiber.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/base.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/log.dir",
+		"/root/workspace/pants/build-ubsan/CMakeFiles/utility_clock.dir"
+	],
+	"module-dir" : "/root/workspace/pants/build-ubsan/CMakeFiles/scheduler.dir",
+	"sources" : 
+	{
+		"CMakeFiles/scheduler.dir/source/scheduler/scheduler.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/root/workspace/pants/source/scheduler/scheduler.cpp"
+		}
+	}
+}

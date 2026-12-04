@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_clock@synth_0.dir/fe1d6a3ab648.bmi",
+"provides": [
+{
+"logical-name": "utility.clock",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

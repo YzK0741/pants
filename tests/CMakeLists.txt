@@ -6,6 +6,22 @@ add_executable(test_log_basic test_log_basic.cpp)
 target_link_libraries(test_log_basic PRIVATE utility)
 add_test(NAME log_basic COMMAND test_log_basic)
 
+add_executable(test_log_thread_exit test_log_thread_exit.cpp)
+target_link_libraries(test_log_thread_exit PRIVATE utility)
+add_test(NAME log_thread_exit COMMAND test_log_thread_exit)
+
+add_executable(test_log_fatal test_log_fatal.cpp)
+target_link_libraries(test_log_fatal PRIVATE utility)
+add_test(NAME log_fatal COMMAND test_log_fatal)
+
+add_executable(test_log_features test_log_features.cpp)
+target_link_libraries(test_log_features PRIVATE utility)
+add_test(NAME log_features COMMAND test_log_features)
+
+add_executable(test_log_fiber_id test_log_fiber_id.cpp)
+target_link_libraries(test_log_fiber_id PRIVATE utility fiber)
+add_test(NAME log_fiber_id COMMAND test_log_fiber_id)
+
 if (NOT WIN32)
     add_executable(test_panic test_panic.cpp)
     target_link_libraries(test_panic PRIVATE base)
@@ -17,6 +33,10 @@ if (NOT WIN32)
     add_executable(test_fiber test_fiber.cpp)
     target_link_libraries(test_fiber PRIVATE fiber)
     add_test(NAME fiber COMMAND test_fiber)
+
+    add_executable(test_fiber_tomb test_fiber_tomb.cpp)
+    target_link_libraries(test_fiber_tomb PRIVATE fiber)
+    add_test(NAME fiber_tomb COMMAND test_fiber_tomb)
 endif ()
 if (NOT WIN32)
     add_executable(test_scheduler test_scheduler.cpp)

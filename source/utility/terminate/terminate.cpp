@@ -25,8 +25,8 @@ namespace utility
         const thread_info& info = thread_info::get_local();
         const std::string_view thread_name = info.name();
 
-        std::fputs("terminate called (std::terminate), thread=0x", stderr);
-        std::fprintf(stderr, "%llx", static_cast<unsigned long long>(info.id()));
+        std::fputs("terminate called (std::terminate), thread=", stderr);
+        std::fprintf(stderr, "%llu", static_cast<unsigned long long>(info.id()));
         std::fputs(", name=", stderr);
         if (!thread_name.empty())
         {

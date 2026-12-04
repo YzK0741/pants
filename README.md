@@ -5,7 +5,7 @@
 ## 特性
 
 - 多 Reactor + 多线程 + 有栈协程（fiber）
-- 基于 C++23 modules，仅支持 Linux
+- 基于 C++23 modules，仅支持 Linux（x86_64 / aarch64，自带 fcontext 汇编）
 - CMake + Ninja 构建（GCC 15 / Clang 23）
 
 ## 模块
@@ -13,6 +13,7 @@
 | 模块 | 说明 |
 |---|---|
 | fiber | 有栈协程，支持专用栈与共享栈（dedicated / eager / lazy 三种策略） |
+| fiber.tomb | 已终止 fiber 的暂存池，供后续任务复用 |
 | scheduler | 多线程调度器，root / idle / callback fiber 使用专用栈 |
 | timer | 基于时间轮的定时器 |
 | iomanager | epoll 事件循环与 fd 事件管理 |
@@ -20,7 +21,7 @@
 | hook | 同步 IO 的协程化 hook |
 | config | 配置管理 |
 | mutex | 协程安全的互斥量 |
-| log | 异步日志 |
+| log | 异步日志：可配 pattern、多 appender、级别过滤、fiber id |
 | utility | 时间、文本、文件系统、线程等通用工具 |
 
 ## 构建

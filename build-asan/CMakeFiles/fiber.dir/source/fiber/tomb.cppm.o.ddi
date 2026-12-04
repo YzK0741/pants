@@ -1,0 +1,20 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/fiber.dir/source/fiber/tomb.cppm.o",
+"provides": [
+{
+"logical-name": "fiber.tomb",
+"is-interface": true
+}
+],
+"requires": [
+{
+"logical-name": "fiber"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

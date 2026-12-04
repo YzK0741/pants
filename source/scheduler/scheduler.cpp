@@ -20,6 +20,7 @@ module scheduler;
 
 import fiber;
 import fiber.stack;
+import fiber.tomb;
 import base;
 import log;
 import hook.control;
@@ -97,6 +98,7 @@ namespace pants
     scheduler::~scheduler()
     {
         stop();
+        tomb.clear();
         if (current_scheduler == this)
         {
             current_scheduler = nullptr;
@@ -198,12 +200,12 @@ namespace pants
         cv.wait(lock, [this] { return registered_workers == thread_count; });
     }
 
-    scheduler::fetch_result scheduler::fetch_task(thread_id current_thread)
+    scheduler::fetch_batch_result scheduler::fetch_tasks(thread_id current_thread, std::size_t max)
     {
-        fetch_result result;
+        fetch_batch_result result;
         std::lock_guard lock(mutex);
 
-        for (auto iterator = tasks.begin(); iterator != tasks.end();)
+        for (auto iterator = tasks.begin(); iterator != tasks.end() && result.fetched.size() < max;)
         {
             if (!iterator->valid())
             {
@@ -246,10 +248,9 @@ namespace pants
                     continue;
                 }
             }
-            result.fetched = std::move(*iterator);
-            tasks.erase(iterator);
+            result.fetched.push_back(std::move(*iterator));
+            iterator = tasks.erase(iterator);
             active_count.fetch_add(1, std::memory_order_acq_rel);
-            break;
         }
         return result;
     }
@@ -310,16 +311,15 @@ namespace pants
         fiber::option idle_options{};
         idle_options.stack_mode = stack_mode::dedicated;
         auto idle_fiber = std::make_shared<fiber>([this] { idle(); }, idle_options);
-        fiber::shared callback_fiber;
 
         for (;;)
         {
-            fetch_result fetched = fetch_task(mine);
+            fetch_batch_result fetched = fetch_tasks(mine, task_batch_size);
             if (fetched.tickle_others)
             {
                 tickle();
             }
-            if (!fetched.fetched.valid())
+            if (fetched.fetched.empty())
             {
                 if (can_stop())
                 {
@@ -356,50 +356,56 @@ namespace pants
                 continue;
             }
 
-            fiber::shared running;
-            const bool callback_task = fetched.fetched.as_callback() != nullptr;
-            if (fiber::shared* scheduled = fetched.fetched.as_fiber())
-            {
-                running = std::move(*scheduled);
-            }
-            else if (callback* entry = fetched.fetched.as_callback())
-            {
-                if (callback_fiber && (callback_fiber->get_state() == fiber::state::terminated ||
-                                       callback_fiber->get_state() == fiber::state::error))
-                {
-                    callback_fiber->reset(std::move(*entry));
-                }
-                else
-                {
-                    fiber::option callback_options{};
-                    callback_options.stack_mode = stack_mode::dedicated;
-                    callback_fiber = std::make_shared<fiber>(std::move(*entry), callback_options);
-                }
-                running = callback_fiber;
-            }
+            // 一次批量出队后，为其中所有回调任务一次性复活 fiber，
+            // 把每任务的 tomb / 分配器锁开销摊掉。
+            fiber::option callback_options{};
+            callback_options.stack_mode = stack_mode::dedicated;
 
-            const fiber::state suspend_state = running->resume();
+            std::vector<fiber::callback> entries;
+            entries.reserve(fetched.fetched.size());
+            for (task& item : fetched.fetched)
+            {
+                if (callback* entry = item.as_callback())
+                {
+                    entries.push_back(std::move(*entry));
+                }
+            }
+            std::vector<fiber::shared> prepared = tomb.resurrect_batch(std::move(entries), callback_options);
 
-            if (suspend_state == fiber::state::ready)
+            std::size_t next_prepared = 0;
+            for (task& item : fetched.fetched)
             {
-                add_task(running);
-                if (callback_task)
+                fiber::shared running;
+                if (fiber::shared* scheduled = item.as_fiber())
                 {
-                    callback_fiber.reset();
+                    running = std::move(*scheduled);
                 }
-            }
-            else if (suspend_state == fiber::state::waiting)
-            {
-                if (callback_task)
+                else if (next_prepared < prepared.size())
                 {
-                    callback_fiber.reset();
+                    running = std::move(prepared[next_prepared++]);
                 }
+                if (!running)
+                {
+                    task_finished();
+                    continue;
+                }
+
+                const fiber::state suspend_state = running->resume();
+
+                if (suspend_state == fiber::state::ready)
+                {
+                    add_task(running);
+                }
+                else if (suspend_state == fiber::state::error)
+                {
+                    report_fiber_failure(running);
+                }
+                else if (suspend_state == fiber::state::terminated)
+                {
+                    tomb.send_to_tomb(std::move(running));
+                }
+                task_finished();
             }
-            else if (suspend_state == fiber::state::error)
-            {
-                report_fiber_failure(running);
-            }
-            task_finished();
         }
 
         current_scheduler = previous_scheduler;
@@ -542,6 +548,7 @@ namespace pants
                << " workers=" << thread_count
                << " active=" << active_count.load(std::memory_order_acquire)
                << " idle=" << idle_count.load(std::memory_order_acquire)
+               << " tomb=" << tomb.size()
                << " stopping=" << stopping.load(std::memory_order_acquire)
                << "]\n    ";
         for (std::size_t index = 0; index < thread_ids.size(); ++index)

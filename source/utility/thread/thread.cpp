@@ -13,11 +13,10 @@ module;
 #include <utility>
 
 #include <pthread.h>
-#include <sys/syscall.h>
-#include <unistd.h>
 
 module utility.thread;
 
+import base;
 import log;
 
 namespace pants
@@ -48,8 +47,7 @@ namespace pants
 
     std::uint64_t thread_id() noexcept
     {
-        static thread_local const std::uint64_t cached = static_cast<std::uint64_t>(::syscall(SYS_gettid));
-        return cached;
+        return utility::thread_info::get_local().id();
     }
 
     void set_thread_name(std::string name)
@@ -59,10 +57,12 @@ namespace pants
             utility::log_error(std::source_location::current(), "thread: empty thread name");
             std::string native = native_thread_name();
             local_thread_name = native.empty() ? std::string(default_thread_name) : std::move(native);
+            utility::thread_info::get_local().set_name(local_thread_name);
             return;
         }
         local_thread_name = std::move(name);
         set_native_thread_name(local_thread_name);
+        utility::thread_info::get_local().set_name(local_thread_name);
     }
 
     std::string_view thread_name() noexcept

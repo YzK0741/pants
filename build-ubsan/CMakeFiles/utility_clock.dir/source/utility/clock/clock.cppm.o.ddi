@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/utility_clock.dir/source/utility/clock/clock.cppm.o",
+"provides": [
+{
+"logical-name": "utility.clock",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

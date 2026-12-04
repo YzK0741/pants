@@ -1,0 +1,22 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/log.dir/source/log/log_core.cpp.o",
+"requires": [
+{
+"logical-name": "log"
+}
+,
+{
+"logical-name": "base"
+}
+,
+{
+"logical-name": "utility.clock"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

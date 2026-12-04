@@ -1,0 +1,4 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/utility_clock@synth_0.dir/fe1d6a3ab648.bmi: dyndep
+  restat = 1
+
