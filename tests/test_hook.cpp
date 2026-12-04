@@ -16,9 +16,6 @@ import iomanager;
 import scheduler;
 import timer;
 
-extern "C" int connect_with_timeout(int fd, const struct sockaddr* address, socklen_t address_length,
-                                    std::uint64_t timeout_ms);
-
 namespace {
 
 int failures = 0;
@@ -35,9 +32,6 @@ using namespace std::chrono_literals;
 } // namespace
 
 int main() {
-  pants::set_hook_enable(true);
-  check(pants::is_hook_enable(), "hook should be enabled");
-
   int fds[2]{};
   if (::socketpair(AF_UNIX, SOCK_STREAM, 0, fds) != 0) {
     std::puts("socketpair failed");
@@ -94,8 +88,8 @@ int main() {
     io.add_task(msg_reader);
 
     auto connector = std::make_shared<pants::fiber>([&] {
-      connect_result.store(::connect_with_timeout(client, reinterpret_cast<const sockaddr*>(&listener_address),
-                                                  sizeof(listener_address), 2000),
+      connect_result.store(pants::connect_with_timeout(client, reinterpret_cast<const sockaddr*>(&listener_address),
+                                                       sizeof(listener_address), 2000),
                            std::memory_order_release);
     });
     io.add_task(connector);

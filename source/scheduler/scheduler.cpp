@@ -22,6 +22,7 @@ import fiber;
 import fiber.stack;
 import base;
 import log;
+import hook.control;
 
 namespace pants
 {
@@ -29,6 +30,29 @@ namespace pants
     {
         thread_local scheduler* current_scheduler = nullptr;
         thread_local fiber* current_scheduler_fiber = nullptr;
+
+        class hook_state_guard
+        {
+            public:
+
+            hook_state_guard() noexcept
+              : previous(pants::is_hook_enable())
+            {
+                pants::set_hook_enable(true);
+            }
+
+            ~hook_state_guard() noexcept
+            {
+                pants::set_hook_enable(previous);
+            }
+
+            hook_state_guard(const hook_state_guard&) = delete;
+            hook_state_guard& operator=(const hook_state_guard&) = delete;
+
+            private:
+
+            bool previous;
+        };
 
         [[nodiscard]] std::string worker_name(const std::string& scheduler_name, std::size_t index)
         {
@@ -266,6 +290,8 @@ namespace pants
 
     void scheduler::run()
     {
+        hook_state_guard hook_guard;
+
         scheduler* const previous_scheduler = current_scheduler;
         fiber* const previous_scheduler_fiber = current_scheduler_fiber;
 

@@ -64,7 +64,7 @@ target_sources(scheduler PUBLIC
 target_sources(scheduler PRIVATE
         source/scheduler/scheduler.cpp
 )
-target_link_libraries(scheduler PUBLIC fiber PRIVATE base log)
+target_link_libraries(scheduler PUBLIC fiber hook_control PRIVATE base log)
 add_library(timer)
 target_sources(timer PUBLIC
         FILE_SET CXX_MODULES
@@ -119,6 +119,16 @@ target_sources(fd_manager PRIVATE
 )
 
 if (NOT WIN32)
+    add_library(hook_control)
+    target_sources(hook_control PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/hook/hook_control.cppm
+    )
+    target_sources(hook_control PRIVATE
+            source/hook/hook_control.cpp
+    )
+
     add_library(hook)
     target_sources(hook PUBLIC
             FILE_SET CXX_MODULES
@@ -128,7 +138,7 @@ if (NOT WIN32)
     target_sources(hook PRIVATE
             source/hook/hook.cpp
     )
-    target_link_libraries(hook PUBLIC iomanager fd_manager PRIVATE fiber timer log ${CMAKE_DL_LIBS})
+    target_link_libraries(hook PUBLIC iomanager fd_manager hook_control PRIVATE fiber timer log ${CMAKE_DL_LIBS})
 endif ()
 
 if (NOT WIN32)

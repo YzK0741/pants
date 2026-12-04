@@ -27,13 +27,12 @@ import iomanager;
 import log;
 import scheduler;
 import timer;
+import hook.control;
 
 namespace pants
 {
     namespace
     {
-        std::atomic<bool> hook_enabled{false};
-
         using sleep_fun = unsigned int (*)(unsigned int);
         using usleep_fun = int (*)(useconds_t);
         using nanosleep_fun = int (*)(const struct timespec*, struct timespec*);
@@ -120,7 +119,7 @@ namespace pants
 
         [[nodiscard]] fd_ctx::shared hook_context(int fd) noexcept
         {
-            if (!hook_enabled.load(std::memory_order_relaxed))
+            if (!is_hook_enable())
             {
                 return nullptr;
             }
@@ -204,18 +203,17 @@ namespace pants
         }
     }
 
-    void set_hook_enable(bool enabled) noexcept
+    namespace
     {
-        if (enabled)
+        struct resolver_registrar
         {
-            resolve_all();
-        }
-        hook_enabled.store(enabled, std::memory_order_release);
-    }
+            resolver_registrar() noexcept
+            {
+                detail::register_hook_resolver(&resolve_all);
+            }
+        };
 
-    bool is_hook_enable() noexcept
-    {
-        return hook_enabled.load(std::memory_order_acquire);
+        const resolver_registrar resolver_registrar_instance{};
     }
 }
 
