@@ -217,6 +217,18 @@ if (NOT WIN32)
     target_link_libraries(pants PRIVATE memory)
 endif ()
 
+if (NOT WIN32)
+    add_library(net_address)
+    target_sources(net_address PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/address/address.cppm
+    )
+    target_sources(net_address PRIVATE
+            source/net/address/address.cpp
+    )
+endif ()
+
 
 include(CTest)
 if (BUILD_TESTING)
