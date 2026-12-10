@@ -106,4 +106,8 @@ if (NOT WIN32)
     add_executable(test_net_socket test_net_socket.cpp)
     target_link_libraries(test_net_socket PRIVATE net_socket)
     add_test(NAME net_socket COMMAND test_net_socket)
+
+    add_executable(test_net_buffer test_net_buffer.cpp)
+    target_link_libraries(test_net_buffer PRIVATE net_buffer)
+    add_test(NAME net_buffer COMMAND test_net_buffer)
 endif ()

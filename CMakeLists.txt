@@ -243,6 +243,18 @@ if (NOT WIN32)
 endif ()
 
 if (NOT WIN32)
+    add_library(net_buffer)
+    target_sources(net_buffer PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/buffer/buffer.cppm
+    )
+    target_sources(net_buffer PRIVATE
+            source/net/buffer/buffer.cpp
+    )
+endif ()
+
+if (NOT WIN32)
     find_package(OpenSSL REQUIRED)
 
     add_library(net_socket)
