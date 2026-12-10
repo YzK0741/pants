@@ -54,7 +54,7 @@ export namespace pants
         [[nodiscard]] static fiber* get_main_fiber() noexcept;
 
         void start();
-        void stop();
+        virtual void stop();
 
         void add_task(fiber::shared task, thread_id id = any_thread);
         void add_task(callback entry, thread_id id = any_thread);

@@ -34,7 +34,7 @@ namespace pants
 {
     namespace
     {
-        constexpr int max_epoll_timeout_ms = 3000;
+        constexpr int max_epoll_timeout_ms = 100;
         constexpr std::size_t max_epoll_events = 256;
         thread_local iomanager* current_io = nullptr;
 
@@ -93,6 +93,12 @@ namespace pants
 
         current_io = this;
         start();
+    }
+
+    void iomanager::stop()
+    {
+        cancel_events();
+        scheduler::stop();
     }
 
     iomanager::~iomanager()
@@ -242,11 +248,27 @@ namespace pants
 
         if (::epoll_ctl(epoll_fd, operation, context.fd, &event) != 0)
         {
-            if (new_events == 0 && (errno == EBADF || errno == ENOENT))
+            const int error = errno;
+            bool recovered = false;
+            if (operation == EPOLL_CTL_ADD && error == EEXIST)
+            {
+                recovered = ::epoll_ctl(epoll_fd, EPOLL_CTL_MOD, context.fd, &event) == 0;
+            }
+            else if (operation == EPOLL_CTL_MOD && error == ENOENT)
+            {
+                recovered = ::epoll_ctl(epoll_fd, EPOLL_CTL_ADD, context.fd, &event) == 0;
+            }
+            if (recovered)
+            {
+                context.events = new_events;
+                return true;
+            }
+            if (new_events == 0 && (error == EBADF || error == ENOENT))
             {
                 context.events = 0;
                 return true;
             }
+            errno = error;
             log_epoll_failure("epoll_ctl", context.fd);
             return false;
         }

@@ -89,6 +89,8 @@ listener::shared listener::create(const endpoint& address, int backlog)
     {
         return nullptr;
     }
+    const int reuse = 1;
+    (void)bound->set_option(SOL_SOCKET, SO_REUSEADDR, reuse);
     if (!bound->bind(address) || !bound->listen(backlog))
     {
         (void)bound->close();

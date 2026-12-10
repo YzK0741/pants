@@ -243,6 +243,39 @@ if (NOT WIN32)
 endif ()
 
 if (NOT WIN32)
+    add_library(net_connection)
+    target_sources(net_connection PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/connection/connection.cppm
+    )
+    target_sources(net_connection PRIVATE
+            source/net/connection/connection.cpp
+    )
+    target_link_libraries(net_connection PUBLIC net_endpoint net_socket
+            PRIVATE scheduler fiber)
+endif ()
+
+if (NOT WIN32)
+    add_library(net_tcp_server)
+    target_sources(net_tcp_server PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/tcp_server/tcp_server.cppm
+    )
+    target_sources(net_tcp_server PRIVATE
+            source/net/tcp_server/tcp_server.cpp
+    )
+    target_link_libraries(net_tcp_server PUBLIC net_connection net_listener)
+endif ()
+
+if (NOT WIN32)
+    add_executable(http_hello examples/http_hello.cpp)
+    target_link_libraries(http_hello PRIVATE net_tcp_server iomanager)
+endif ()
+
+
+if (NOT WIN32)
     add_library(net_buffer)
     target_sources(net_buffer PUBLIC
             FILE_SET CXX_MODULES

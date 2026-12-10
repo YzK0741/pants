@@ -42,6 +42,8 @@ export namespace pants
                            const std::string& name = {});
         ~iomanager() override;
 
+        void stop() override;
+
         iomanager(const iomanager&) = delete;
         iomanager& operator=(const iomanager&) = delete;
         iomanager(iomanager&&) = delete;

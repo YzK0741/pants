@@ -114,4 +114,8 @@ if (NOT WIN32)
     add_executable(test_net_listener test_net_listener.cpp)
     target_link_libraries(test_net_listener PRIVATE net_listener iomanager)
     add_test(NAME net_listener COMMAND test_net_listener)
+
+    add_executable(test_net_tcp_server test_net_tcp_server.cpp)
+    target_link_libraries(test_net_tcp_server PRIVATE net_tcp_server iomanager)
+    add_test(NAME net_tcp_server COMMAND test_net_tcp_server)
 endif ()
