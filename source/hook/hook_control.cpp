@@ -11,7 +11,7 @@ namespace pants
 {
     namespace
     {
-        std::atomic<bool> hook_enabled{false};
+        thread_local bool hook_enabled = false;
         std::atomic<detail::hook_resolver> hook_resolver_fn{nullptr};
     }
 
@@ -25,12 +25,12 @@ namespace pants
                 resolver();
             }
         }
-        hook_enabled.store(enabled, std::memory_order_release);
+        hook_enabled = enabled;
     }
 
     bool is_hook_enable() noexcept
     {
-        return hook_enabled.load(std::memory_order_acquire);
+        return hook_enabled;
     }
 
     namespace detail

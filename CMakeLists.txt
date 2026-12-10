@@ -255,6 +255,19 @@ if (NOT WIN32)
 endif ()
 
 if (NOT WIN32)
+    add_library(net_listener)
+    target_sources(net_listener PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/listener/listener.cppm
+    )
+    target_sources(net_listener PRIVATE
+            source/net/listener/listener.cpp
+    )
+    target_link_libraries(net_listener PUBLIC net_socket PRIVATE scheduler fiber iomanager)
+endif ()
+
+if (NOT WIN32)
     find_package(OpenSSL REQUIRED)
 
     add_library(net_socket)

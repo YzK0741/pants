@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <span>
 #include <thread>
 
 import net.address;
@@ -81,15 +82,15 @@ int main() {
   check(remote.has_value() && remote->port() != 0, "accepted remote endpoint");
 
   const char request[] = "ping";
-  check(accepted->send(request, sizeof(request) - 1) == 4, "server send");
+  check(accepted->send(std::span<const char>(request, sizeof(request) - 1)) == 4, "server send");
   char buffer[8]{};
-  check(client->recv(buffer, sizeof(buffer)) == 4, "client recv");
+  check(client->recv(std::span<char>(buffer, sizeof(buffer))) == 4, "client recv");
   check(std::strcmp(buffer, "ping") == 0, "client payload");
 
   const char response[] = "pong";
-  check(client->send(response, sizeof(response) - 1) == 4, "client send");
+  check(client->send(std::span<const char>(response, sizeof(response) - 1)) == 4, "client send");
   char server_buffer[8]{};
-  check(accepted->recv(server_buffer, sizeof(server_buffer)) == 4, "server recv");
+  check(accepted->recv(std::span<char>(server_buffer, sizeof(server_buffer))) == 4, "server recv");
   check(std::strcmp(server_buffer, "pong") == 0, "server payload");
 
   check(accepted->shutdown(SHUT_RDWR), "shutdown accepted");

@@ -110,4 +110,8 @@ if (NOT WIN32)
     add_executable(test_net_buffer test_net_buffer.cpp)
     target_link_libraries(test_net_buffer PRIVATE net_buffer)
     add_test(NAME net_buffer COMMAND test_net_buffer)
+
+    add_executable(test_net_listener test_net_listener.cpp)
+    target_link_libraries(test_net_listener PRIVATE net_listener iomanager)
+    add_test(NAME net_listener COMMAND test_net_listener)
 endif ()
