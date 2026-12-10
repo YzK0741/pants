@@ -8,7 +8,6 @@ module;
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <string_view>
 
 #include <netinet/in.h>
 #include <sys/socket.h>
