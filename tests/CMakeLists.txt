@@ -98,4 +98,8 @@ if (NOT WIN32)
     add_executable(test_net_address test_net_address.cpp)
     target_link_libraries(test_net_address PRIVATE net_address)
     add_test(NAME net_address COMMAND test_net_address)
+
+    add_executable(test_net_endpoint test_net_endpoint.cpp)
+    target_link_libraries(test_net_endpoint PRIVATE net_endpoint)
+    add_test(NAME net_endpoint COMMAND test_net_endpoint)
 endif ()

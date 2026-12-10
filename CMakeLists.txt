@@ -229,6 +229,19 @@ if (NOT WIN32)
     )
 endif ()
 
+if (NOT WIN32)
+    add_library(net_endpoint)
+    target_sources(net_endpoint PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/endpoint/endpoint.cppm
+    )
+    target_sources(net_endpoint PRIVATE
+            source/net/endpoint/endpoint.cpp
+    )
+    target_link_libraries(net_endpoint PUBLIC net_address)
+endif ()
+
 
 include(CTest)
 if (BUILD_TESTING)
