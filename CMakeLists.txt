@@ -242,6 +242,22 @@ if (NOT WIN32)
     target_link_libraries(net_endpoint PUBLIC net_address)
 endif ()
 
+if (NOT WIN32)
+    find_package(OpenSSL REQUIRED)
+
+    add_library(net_socket)
+    target_sources(net_socket PUBLIC
+            FILE_SET CXX_MODULES
+            FILES
+            source/net/socket/socket.cppm
+    )
+    target_sources(net_socket PRIVATE
+            source/net/socket/socket.cpp
+    )
+    target_link_libraries(net_socket PUBLIC net_endpoint
+            PRIVATE hook OpenSSL::SSL OpenSSL::Crypto)
+endif ()
+
 
 include(CTest)
 if (BUILD_TESTING)

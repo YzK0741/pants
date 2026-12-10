@@ -102,4 +102,8 @@ if (NOT WIN32)
     add_executable(test_net_endpoint test_net_endpoint.cpp)
     target_link_libraries(test_net_endpoint PRIVATE net_endpoint)
     add_test(NAME net_endpoint COMMAND test_net_endpoint)
+
+    add_executable(test_net_socket test_net_socket.cpp)
+    target_link_libraries(test_net_socket PRIVATE net_socket)
+    add_test(NAME net_socket COMMAND test_net_socket)
 endif ()
