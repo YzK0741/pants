@@ -1,3 +1,7 @@
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+
 #include <cstdint>
 #include <cstdio>
 #include <sstream>
@@ -115,6 +119,51 @@ int main() {
   std::ostringstream stream;
   stream << address{make_v4(10, 0, 0, 1)};
   check(stream.str() == "10.0.0.1", "address operator<<");
+
+  sockaddr_in raw_v4{};
+  raw_v4.sin_family = AF_INET;
+  raw_v4.sin_port = htons(8080);
+  raw_v4.sin_addr.s_addr = htonl(0x0A000001U);
+  const auto from_v4 = address::from_sockaddr(reinterpret_cast<const sockaddr*>(&raw_v4), sizeof(raw_v4));
+  check(from_v4.has_value() && *from_v4 == address{make_v4(10, 0, 0, 1)}, "from_sockaddr v4");
+
+  sockaddr_storage storage{};
+  socklen_t sockaddr_length = 0;
+  const address converted{make_v4(10, 0, 0, 1)};
+  check(converted.to_sockaddr(storage, sockaddr_length), "to_sockaddr v4");
+  check(sockaddr_length == sizeof(sockaddr_in), "to_sockaddr v4 length");
+  check(reinterpret_cast<const sockaddr*>(&storage)->sa_family == AF_INET, "to_sockaddr v4 family");
+  const auto v4_roundtrip = address::from_sockaddr(reinterpret_cast<const sockaddr*>(&storage), sockaddr_length);
+  check(v4_roundtrip.has_value() && *v4_roundtrip == converted, "to_sockaddr v4 roundtrip");
+
+  sockaddr_in6 raw_v6{};
+  raw_v6.sin6_family = AF_INET6;
+  raw_v6.sin6_port = htons(443);
+  raw_v6.sin6_scope_id = 3;
+  raw_v6.sin6_addr.s6_addr[15] = 1;
+  const auto from_v6 = address::from_sockaddr(reinterpret_cast<const sockaddr*>(&raw_v6), sizeof(raw_v6));
+  check(from_v6.has_value() && from_v6->is_v6(), "from_sockaddr v6");
+  if (from_v6) {
+    check(from_v6->as_v6()->scope_id() == 3, "from_sockaddr v6 scope");
+    check(from_v6->to_string() == "::1%3", "from_sockaddr v6 address");
+  }
+
+  const address v6_with_scope{address_v6{address_v6::bytes_type{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2}, 7}};
+  sockaddr_storage v6_storage{};
+  socklen_t v6_length = 0;
+  check(v6_with_scope.to_sockaddr(v6_storage, v6_length), "to_sockaddr v6");
+  check(v6_length == sizeof(sockaddr_in6), "to_sockaddr v6 length");
+  const auto* v6_view = reinterpret_cast<const sockaddr_in6*>(&v6_storage);
+  check(v6_view->sin6_family == AF_INET6, "to_sockaddr v6 family");
+  check(v6_view->sin6_scope_id == 7, "to_sockaddr v6 scope");
+  const auto v6_roundtrip = address::from_sockaddr(reinterpret_cast<const sockaddr*>(&v6_storage), v6_length);
+  check(v6_roundtrip.has_value() && *v6_roundtrip == v6_with_scope, "to_sockaddr v6 roundtrip");
+
+  check(!address::from_sockaddr(nullptr, 0).has_value(), "from_sockaddr null");
+  check(!address::from_sockaddr(reinterpret_cast<const sockaddr*>(&raw_v4), 4).has_value(), "from_sockaddr truncated");
+  sockaddr unix_address{};
+  unix_address.sa_family = AF_UNIX;
+  check(!address::from_sockaddr(&unix_address, sizeof(unix_address)).has_value(), "from_sockaddr unsupported family");
 
   if (failures != 0) {
     std::printf("%d check(s) failed\n", failures);

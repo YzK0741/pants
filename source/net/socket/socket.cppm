@@ -9,7 +9,6 @@ module;
 #include <span>
 #include <type_traits>
 
-#include <netinet/in.h>
 #include <openssl/ssl.h>
 #include <sys/socket.h>
 #include <sys/uio.h>

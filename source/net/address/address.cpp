@@ -11,6 +11,8 @@ module;
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <optional>
 #include <expected>
 #include <ostream>
 #include <span>
@@ -146,6 +148,67 @@ std::optional<std::size_t> address::to_chars(std::span<char> output) const noexc
         return six->to_chars(output);
     }
     return std::nullopt;
+}
+
+std::optional<address> address::from_sockaddr(const sockaddr* value, socklen_t length) noexcept
+{
+    if (value == nullptr)
+    {
+        return std::nullopt;
+    }
+    if (value->sa_family == AF_INET)
+    {
+        if (length < static_cast<socklen_t>(sizeof(sockaddr_in)))
+        {
+            return std::nullopt;
+        }
+        sockaddr_in source{};
+        std::memcpy(&source, value, sizeof(source));
+        address_v4::bytes_type octets{};
+        std::memcpy(octets.data(), &source.sin_addr, octets.size());
+        return address{address_v4{octets}};
+    }
+    if (value->sa_family == AF_INET6)
+    {
+        if (length < static_cast<socklen_t>(sizeof(sockaddr_in6)))
+        {
+            return std::nullopt;
+        }
+        sockaddr_in6 source{};
+        std::memcpy(&source, value, sizeof(source));
+        address_v6::bytes_type octets{};
+        std::memcpy(octets.data(), &source.sin6_addr, octets.size());
+        return address{address_v6{octets, source.sin6_scope_id}};
+    }
+    return std::nullopt;
+}
+
+bool address::to_sockaddr(sockaddr_storage& storage, socklen_t& length) const noexcept
+{
+    std::memset(&storage, 0, sizeof(storage));
+    if (const auto* four = as_v4(); four != nullptr)
+    {
+        sockaddr_in target{};
+        target.sin_family = AF_INET;
+        const auto octets = four->to_bytes();
+        std::memcpy(&target.sin_addr, octets.data(), octets.size());
+        std::memcpy(&storage, &target, sizeof(target));
+        length = sizeof(target);
+        return true;
+    }
+    if (const auto* six = as_v6(); six != nullptr)
+    {
+        sockaddr_in6 target{};
+        target.sin6_family = AF_INET6;
+        target.sin6_scope_id = six->scope_id();
+        const auto octets = six->to_bytes();
+        std::memcpy(&target.sin6_addr, octets.data(), octets.size());
+        std::memcpy(&storage, &target, sizeof(target));
+        length = sizeof(target);
+        return true;
+    }
+    length = 0;
+    return false;
 }
 
 std::size_t address_hash::operator()(const address& value) const noexcept

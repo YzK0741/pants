@@ -15,6 +15,8 @@ module;
 #include <string_view>
 #include <variant>
 
+#include <sys/socket.h>
+
 export module net.address;
 
 export namespace pants
@@ -280,6 +282,10 @@ class address final
     [[nodiscard]] std::string to_string() const;
 
     [[nodiscard]] std::optional<std::size_t> to_chars(std::span<char> output) const noexcept;
+
+    [[nodiscard]] static std::optional<address> from_sockaddr(const sockaddr* value, socklen_t length) noexcept;
+
+    [[nodiscard]] bool to_sockaddr(sockaddr_storage& storage, socklen_t& length) const noexcept;
 
     friend constexpr bool operator==(const address& lhs, const address& rhs) noexcept
     {
