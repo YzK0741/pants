@@ -6,6 +6,7 @@ module;
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <string>
 
@@ -58,3 +59,13 @@ class endpoint final
 };
 
 }
+
+template <>
+struct std::formatter<pants::endpoint> : std::formatter<std::string_view>
+{
+    template <typename format_context>
+    typename format_context::iterator format(const pants::endpoint& value, format_context& context) const
+    {
+        return std::formatter<std::string_view>::format(value.to_string(), context);
+    }
+};

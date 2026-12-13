@@ -4,9 +4,10 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <sstream>
+#include <format>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 import net.address;
 
@@ -116,9 +117,30 @@ int main() {
   const auto length = address_v6::loopback().to_chars(roomy);
   check(length.has_value() && *length == 3, "v6 to_chars length");
 
-  std::ostringstream stream;
-  stream << address{make_v4(10, 0, 0, 1)};
-  check(stream.str() == "10.0.0.1", "address operator<<");
+  check(std::format("{}", address{make_v4(10, 0, 0, 1)}) == "10.0.0.1", "address formatter");
+  check(std::format("{}", make_v4(10, 0, 0, 1)) == "10.0.0.1", "address_v4 formatter");
+  check(std::format("{}", address_v6::loopback()) == "::1", "address_v6 formatter");
+  check(std::format("{:>12}", make_v4(1, 2, 3, 4)) == "     1.2.3.4", "address_v4 formatter width");
+
+  {
+    const auto numeric = pants::resolve_address("127.0.0.1", AF_INET);
+    check(numeric.has_value() && numeric->size() == 1 && numeric->front() == address{address_v4::loopback()},
+          "resolve numeric v4");
+
+    const auto localhost = pants::resolve_address("localhost", AF_INET);
+    check(localhost.has_value() && !localhost->empty()
+              && localhost->front() == address{address_v4::loopback()},
+          "resolve localhost v4");
+
+    const auto v6 = pants::resolve_address("::1", AF_INET6);
+    check(v6.has_value() && !v6->empty() && v6->front() == address{address_v6::loopback()},
+          "resolve numeric v6");
+
+    const auto one = pants::resolve_one("127.0.0.1", AF_INET);
+    check(one.has_value() && *one == address{address_v4::loopback()}, "resolve_one");
+
+    check(!pants::resolve_address("").has_value(), "resolve empty host fails");
+  }
 
   sockaddr_in raw_v4{};
   raw_v4.sin_family = AF_INET;

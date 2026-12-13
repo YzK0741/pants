@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <format>
 #include <string>
 
 import net.address;
@@ -43,6 +44,7 @@ int main() {
   check(v4.family() == AF_INET, "v4 endpoint family");
   check(v4.port() == 8080, "v4 endpoint port");
   check(v4.to_string() == "1.2.3.4:8080", "v4 endpoint to_string");
+  check(std::format("{}", v4) == "1.2.3.4:8080", "endpoint formatter");
   check(v4.data()->sa_family == AF_INET, "v4 endpoint data family");
   check(v4.size() == sizeof(sockaddr_in), "v4 endpoint size");
 
@@ -55,6 +57,7 @@ int main() {
   check(v6.family() == AF_INET6, "v6 endpoint family");
   check(v6.port() == 443, "v6 endpoint port");
   check(v6.to_string() == "[::1]:443", "v6 endpoint to_string");
+  check(std::format("{}", v6) == "[::1]:443", "endpoint v6 formatter");
   check(v6.size() == sizeof(sockaddr_in6), "v6 endpoint size");
 
   sockaddr_in raw_v4{};

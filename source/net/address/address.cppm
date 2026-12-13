@@ -8,12 +8,13 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <expected>
-#include <iosfwd>
+#include <format>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <variant>
+#include <vector>
 
 #include <sys/socket.h>
 
@@ -29,6 +30,7 @@ enum class net_errc : std::uint8_t
     invalid_v4,
     invalid_v6,
     invalid_scope,
+    resolve_failed,
 };
 
 [[nodiscard]] constexpr std::string_view to_string(net_errc error) noexcept
@@ -45,6 +47,8 @@ enum class net_errc : std::uint8_t
             return "invalid_v6";
         case net_errc::invalid_scope:
             return "invalid_scope";
+        case net_errc::resolve_failed:
+            return "resolve_failed";
     }
     return "unknown";
 }
@@ -321,6 +325,40 @@ struct address_hash
 
 [[nodiscard]] std::expected<address, net_errc> parse_address(std::string_view text) noexcept;
 
-std::ostream& operator<<(std::ostream& output, const address& value);
+[[nodiscard]] std::expected<std::vector<address>, net_errc> resolve_address(std::string_view host,
+                                                                           int family = AF_UNSPEC) noexcept;
+
+[[nodiscard]] std::expected<address, net_errc> resolve_one(std::string_view host,
+                                                           int family = AF_UNSPEC) noexcept;
 
 }
+
+template <>
+struct std::formatter<pants::address_v4> : std::formatter<std::string_view>
+{
+    template <typename format_context>
+    typename format_context::iterator format(const pants::address_v4& value, format_context& context) const
+    {
+        return std::formatter<std::string_view>::format(value.to_string(), context);
+    }
+};
+
+template <>
+struct std::formatter<pants::address_v6> : std::formatter<std::string_view>
+{
+    template <typename format_context>
+    typename format_context::iterator format(const pants::address_v6& value, format_context& context) const
+    {
+        return std::formatter<std::string_view>::format(value.to_string(), context);
+    }
+};
+
+template <>
+struct std::formatter<pants::address> : std::formatter<std::string_view>
+{
+    template <typename format_context>
+    typename format_context::iterator format(const pants::address& value, format_context& context) const
+    {
+        return std::formatter<std::string_view>::format(value.to_string(), context);
+    }
+};

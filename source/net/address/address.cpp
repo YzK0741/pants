@@ -4,6 +4,7 @@
 module;
 
 #include <arpa/inet.h>
+#include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 
@@ -14,10 +15,10 @@ module;
 #include <cstring>
 #include <optional>
 #include <expected>
-#include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 module net.address;
 
@@ -293,6 +294,69 @@ std::expected<address_v6, net_errc> parse_address_v6(std::string_view text) noex
     return address_v6{octets, scope};
 }
 
+std::expected<std::vector<address>, net_errc> resolve_address(std::string_view host, int family) noexcept
+{
+    if (host.empty())
+    {
+        return std::unexpected(net_errc::empty);
+    }
+
+    const std::string text(host);
+    addrinfo hints{};
+    hints.ai_family = family;
+    hints.ai_socktype = SOCK_STREAM;
+
+    addrinfo* result = nullptr;
+    if (::getaddrinfo(text.c_str(), nullptr, &hints, &result) != 0 || result == nullptr)
+    {
+        if (result != nullptr)
+        {
+            ::freeaddrinfo(result);
+        }
+        return std::unexpected(net_errc::resolve_failed);
+    }
+
+    std::vector<address> addresses;
+    for (addrinfo* entry = result; entry != nullptr; entry = entry->ai_next)
+    {
+        const auto converted = address::from_sockaddr(entry->ai_addr, static_cast<socklen_t>(entry->ai_addrlen));
+        if (!converted.has_value())
+        {
+            continue;
+        }
+        bool duplicate = false;
+        for (const address& existing : addresses)
+        {
+            if (existing == *converted)
+            {
+                duplicate = true;
+                break;
+            }
+        }
+        if (!duplicate)
+        {
+            addresses.push_back(*converted);
+        }
+    }
+    ::freeaddrinfo(result);
+
+    if (addresses.empty())
+    {
+        return std::unexpected(net_errc::resolve_failed);
+    }
+    return addresses;
+}
+
+std::expected<address, net_errc> resolve_one(std::string_view host, int family) noexcept
+{
+    const auto addresses = resolve_address(host, family);
+    if (!addresses.has_value())
+    {
+        return std::unexpected(addresses.error());
+    }
+    return addresses->front();
+}
+
 std::expected<address, net_errc> parse_address(std::string_view text) noexcept
 {
     if (text.empty())
@@ -314,12 +378,6 @@ std::expected<address, net_errc> parse_address(std::string_view text) noexcept
         return std::unexpected(four.error());
     }
     return address{*four};
-}
-
-std::ostream& operator<<(std::ostream& output, const address& value)
-{
-    output << value.to_string();
-    return output;
 }
 
 }
