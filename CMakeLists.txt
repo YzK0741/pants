@@ -205,6 +205,9 @@ if (NOT WIN32)
 
     add_executable(bench_stack bench/bench_stack.cpp)
     target_link_libraries(bench_stack PRIVATE fiber)
+
+    add_executable(sched_bench bench/sched_bench.cpp)
+    target_link_libraries(sched_bench PRIVATE scheduler)
 endif ()
 
 if (NOT WIN32)
